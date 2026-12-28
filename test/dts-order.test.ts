@@ -1,4 +1,4 @@
-import type { Plugin } from 'vite'
+import type { Logger, Plugin, ViteDevServer } from 'vite'
 import { EventEmitter } from 'node:events'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -35,12 +35,20 @@ afterEach(async () => {
 })
 
 function startServer(plugin: Plugin) {
-  ;(plugin.configResolved as (config: unknown) => void)({ root, logger: { warn: vi.fn() } })
-  const watcher = Object.assign(new EventEmitter(), { add: vi.fn() })
+  ;(plugin.configResolved as (config: unknown) => void)({
+    root,
+    logger: { warn: vi.fn<Logger['warn']>() },
+  })
+  const watcher = Object.assign(new EventEmitter(), {
+    add: vi.fn<ViteDevServer['watcher']['add']>(),
+  })
   ;(plugin.configureServer as (server: unknown) => void)({
     watcher,
-    moduleGraph: { getModuleById: vi.fn(), invalidateModule: vi.fn() },
-    ws: { send: vi.fn() },
+    moduleGraph: {
+      getModuleById: vi.fn<ViteDevServer['moduleGraph']['getModuleById']>(),
+      invalidateModule: vi.fn<ViteDevServer['moduleGraph']['invalidateModule']>(),
+    },
+    ws: { send: vi.fn<ViteDevServer['ws']['send']>() },
   })
   return watcher
 }

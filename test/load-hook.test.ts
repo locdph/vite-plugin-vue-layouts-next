@@ -1,4 +1,4 @@
-import type { Plugin } from 'vite'
+import type { Plugin, ViteDevServer } from 'vite'
 import { EventEmitter } from 'node:events'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -209,14 +209,16 @@ describe('dev server watcher', () => {
 
     plugin.configResolved!({ root: fixturesRoot })
 
-    const watcher = Object.assign(new EventEmitter(), { add: vi.fn() })
-    const invalidateModule = vi.fn()
-    const send = vi.fn()
+    const watcher = Object.assign(new EventEmitter(), {
+      add: vi.fn<ViteDevServer['watcher']['add']>(),
+    })
+    const invalidateModule = vi.fn<ViteDevServer['moduleGraph']['invalidateModule']>()
+    const send = vi.fn<ViteDevServer['ws']['send']>()
     const layoutModule = {}
     plugin.configureServer!({
       watcher,
       moduleGraph: {
-        getModuleById: vi.fn(() => layoutModule),
+        getModuleById: vi.fn<() => typeof layoutModule>(() => layoutModule),
         invalidateModule,
       },
       ws: { send },
@@ -285,11 +287,14 @@ describe('dev server watcher', () => {
 
     plugin.configResolved!({ root: fixturesRoot })
 
-    const add = vi.fn()
+    const add = vi.fn<ViteDevServer['watcher']['add']>()
     plugin.configureServer!({
-      watcher: { add, on: vi.fn() },
-      moduleGraph: { getModuleById: vi.fn(), invalidateModule: vi.fn() },
-      ws: { send: vi.fn() },
+      watcher: { add, on: vi.fn<ViteDevServer['watcher']['on']>() },
+      moduleGraph: {
+        getModuleById: vi.fn<ViteDevServer['moduleGraph']['getModuleById']>(),
+        invalidateModule: vi.fn<ViteDevServer['moduleGraph']['invalidateModule']>(),
+      },
+      ws: { send: vi.fn<ViteDevServer['ws']['send']>() },
     })
 
     expect(add).toHaveBeenCalledWith([normalizePath(resolve(fixturesRoot, 'layouts'))])

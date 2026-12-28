@@ -51,10 +51,10 @@ const Guarded = defineComponent({
   setup: () => () => h('div', { 'data-layout': 'guarded' }, [h(RouterView)]),
 })
 // Resolves on a macrotask, like a real chunk: an unresolved async component renders empty until then.
-const lazyFactory = vi.fn(
+const lazyFactory = vi.fn<() => Promise<{ default: Component }>>(
   () => new Promise<{ default: Component }>((resolve) => setTimeout(resolve, 0, { default: Lazy })),
 )
-const lazyFactory2 = vi.fn(
+const lazyFactory2 = vi.fn<() => Promise<{ default: Component }>>(
   () =>
     new Promise<{ default: Component }>((resolve) => setTimeout(resolve, 0, { default: Lazy2 })),
 )
