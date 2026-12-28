@@ -12,10 +12,5 @@
     "esModuleInterop": true,
     "skipLibCheck": true
   },
-  "exclude": [
-    "**/dist",
-    "**/node_modules",
-    "test/types",
-    "examples/*/layouts.d.ts"
-  ]
+  "exclude": ["**/dist", "**/node_modules", "test/types", "examples/*/layouts.d.ts"]
 }

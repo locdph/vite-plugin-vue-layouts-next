@@ -9,7 +9,6 @@ import { createLayoutFileFilter, getFilesFromPath } from './files'
 import { getImportCode } from './importCode'
 import { normalizeLayoutName } from './layoutName'
 import getClientCode, { RUNTIME_ID } from './RouteLayout'
-
 import { createFileFilter, debug, isInsideDir, normalizePath, resolveDirs } from './utils'
 
 const MODULE_ID = 'virtual:generated-layouts'
@@ -21,8 +20,7 @@ const CLIENT_LAYOUT_GLOB = '**/*.vue'
 const CLIENT_LAYOUT_IGNORE = ['**/node_modules/**']
 
 export function defaultImportMode(name: string) {
-  if (process.env.VITE_SSG)
-    return 'sync'
+  if (process.env.VITE_SSG) return 'sync'
 
   return name === 'default' ? 'sync' : 'async'
 }
@@ -64,7 +62,11 @@ export default function Layout(userOptions: UserOptions = {}): Plugin {
   // Only files `scanLayouts` would list, so a README or an excluded file does not reload the page.
   const isLayoutFile = (path: string) => {
     const file = normalizePath(path)
-    return layoutsDirs.some(dir => isInsideDir(file, dir) && isLayoutCandidate(file.slice(dir.replace(REGEX_TRAILING_SLASH, '').length + 1)))
+    return layoutsDirs.some(
+      (dir) =>
+        isInsideDir(file, dir) &&
+        isLayoutCandidate(file.slice(dir.replace(REGEX_TRAILING_SLASH, '').length + 1)),
+    )
   }
 
   const scanLayouts = async (): Promise<FileContainer[]> => {
@@ -86,10 +88,15 @@ export default function Layout(userOptions: UserOptions = {}): Plugin {
 
   const enqueueDts = serialize()
 
-  const updateDts = () => enqueueDts(async () => {
-    if (dtsPath)
-      await generateDts(dtsPath, (await scanLayouts()).flatMap(({ files }) => files.map(normalizeLayoutName)), config.logger)
-  })
+  const updateDts = () =>
+    enqueueDts(async () => {
+      if (dtsPath)
+        await generateDts(
+          dtsPath,
+          (await scanLayouts()).flatMap(({ files }) => files.map(normalizeLayoutName)),
+          config.logger,
+        )
+    })
 
   return {
     name: 'vite-plugin-vue-layouts-next',
@@ -103,8 +110,7 @@ export default function Layout(userOptions: UserOptions = {}): Plugin {
       dtsPath = resolveDtsPath(options.dts, config.root)
     },
     async buildStart() {
-      if (dtsPath)
-        await updateDts()
+      if (dtsPath) await updateDts()
     },
     configureServer({ moduleGraph, watcher, ws }) {
       watcher.add(layoutsDirs)
@@ -131,8 +137,7 @@ export default function Layout(userOptions: UserOptions = {}): Plugin {
 
       // Only add/unlink can change the set of layout names.
       const regenerateDts = async (path: string) => {
-        if (dtsPath && isLayoutFile(path))
-          await updateDts()
+        if (dtsPath && isLayoutFile(path)) await updateDts()
       }
 
       watcher.on('add', async (path) => {
@@ -148,9 +153,7 @@ export default function Layout(userOptions: UserOptions = {}): Plugin {
       })
     },
     resolveId(id) {
-      return id === MODULE_ID || id.startsWith(MODULE_ID)
-        ? MODULE_ID_VIRTUAL
-        : null
+      return id === MODULE_ID || id.startsWith(MODULE_ID) ? MODULE_ID_VIRTUAL : null
     },
     async load(id) {
       if (id === MODULE_ID_VIRTUAL) {
@@ -186,13 +189,18 @@ export function ClientSideLayout(options?: clientSideOptions): Plugin {
   // The virtual module globs in the browser, so names for the .d.ts are scanned here with the same pattern.
   const enqueueDts = serialize()
 
-  const regenerateDts = () => enqueueDts(async () => {
-    if (!dtsPath)
-      return
-    // Same pattern and default `node_modules` exclusion as the `import.meta.glob` in the virtual module.
-    const files = await glob(CLIENT_LAYOUT_GLOB, { cwd: layoutsRoot, onlyFiles: true, expandDirectories: false, ignore: CLIENT_LAYOUT_IGNORE })
-    await generateDts(dtsPath, files.map(normalizeLayoutName), config.logger)
-  })
+  const regenerateDts = () =>
+    enqueueDts(async () => {
+      if (!dtsPath) return
+      // Same pattern and default `node_modules` exclusion as the `import.meta.glob` in the virtual module.
+      const files = await glob(CLIENT_LAYOUT_GLOB, {
+        cwd: layoutsRoot,
+        onlyFiles: true,
+        expandDirectories: false,
+        ignore: CLIENT_LAYOUT_IGNORE,
+      })
+      await generateDts(dtsPath, files.map(normalizeLayoutName), config.logger)
+    })
 
   return {
     name: 'vite-plugin-vue-layouts-next',
@@ -209,8 +217,7 @@ export function ClientSideLayout(options?: clientSideOptions): Plugin {
       await regenerateDts()
     },
     configureServer({ watcher }) {
-      if (!dtsPath)
-        return
+      if (!dtsPath) return
 
       watcher.add(layoutsRoot)
 
@@ -226,8 +233,7 @@ export function ClientSideLayout(options?: clientSideOptions): Plugin {
       watcher.on('unlink', onLayoutsChange)
     },
     resolveId(id) {
-      if (id === MODULE_ID)
-        return `\0${MODULE_ID}`
+      if (id === MODULE_ID) return `\0${MODULE_ID}`
     },
     async load(id) {
       if (id === `\0${MODULE_ID}`) {
@@ -244,17 +250,25 @@ export function ClientSideLayout(options?: clientSideOptions): Plugin {
   }
 }
 
-const CLIENT_LAYOUT_KEYS = ['layoutsDirs', 'defaultLayout', 'fallbackLayout', 'inheritDefaultLayout', 'dts']
+const CLIENT_LAYOUT_KEYS = [
+  'layoutsDirs',
+  'defaultLayout',
+  'fallbackLayout',
+  'inheritDefaultLayout',
+  'dts',
+]
 
 function canEnableClientLayout(options: UserOptions) {
   const keys = Object.keys(options)
 
   // Non isomorphic options
-  if (keys.some(key => !CLIENT_LAYOUT_KEYS.includes(key)))
-    return false
+  if (keys.some((key) => !CLIENT_LAYOUT_KEYS.includes(key))) return false
 
   // arrays and glob cannot be isomorphic either
-  if (options.layoutsDirs && (Array.isArray(options.layoutsDirs) || options.layoutsDirs.includes('*')))
+  if (
+    options.layoutsDirs &&
+    (Array.isArray(options.layoutsDirs) || options.layoutsDirs.includes('*'))
+  )
     return false
 
   return true

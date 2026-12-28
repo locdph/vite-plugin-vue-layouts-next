@@ -32,21 +32,25 @@ describe('createSetupLayouts', () => {
 
   it('does not wrap { name: false } routes', () => {
     const setupLayouts = createSetupLayouts(Wrapper, { inheritDefaultLayout: true })
-    const [route] = setupLayouts([{ path: '/raw', component: Page, meta: { layout: { name: false } } }])
+    const [route] = setupLayouts([
+      { path: '/raw', component: Page, meta: { layout: { name: false } } },
+    ])
     expect(route.component).toBe(Page)
   })
 
   it('wraps nested children that declare an object layout', () => {
     const setupLayouts = createSetupLayouts(Wrapper, { inheritDefaultLayout: true })
-    const [parent] = setupLayouts([{
-      path: '/p',
-      component: Page,
-      children: [
-        { path: 'c', component: Page, meta: { layout: { name: 'admin', props: { a: 1 } } } },
-        { path: 'd', component: Page, meta: { layout: { props: { a: 1 } } } },
-        { path: 'e', component: Page, meta: { layout: { name: false } } },
-      ],
-    }])
+    const [parent] = setupLayouts([
+      {
+        path: '/p',
+        component: Page,
+        children: [
+          { path: 'c', component: Page, meta: { layout: { name: 'admin', props: { a: 1 } } } },
+          { path: 'd', component: Page, meta: { layout: { props: { a: 1 } } } },
+          { path: 'e', component: Page, meta: { layout: { name: false } } },
+        ],
+      },
+    ])
     const [c, d, e] = parent.children![0]!.children!
     expect(c).toMatchObject({ component: Wrapper, meta: { isLayout: true } })
     expect(d).toMatchObject({ component: Wrapper, meta: { isLayout: true } })
@@ -55,43 +59,51 @@ describe('createSetupLayouts', () => {
 
   it('does not count a { name: false } child as having its own layout', () => {
     const setupLayouts = createSetupLayouts(Wrapper, { inheritDefaultLayout: false })
-    const [parent] = setupLayouts([{
-      path: '/p',
-      component: Page,
-      children: [{ path: 'c', component: Page, meta: { layout: { name: false } } }],
-    }])
+    const [parent] = setupLayouts([
+      {
+        path: '/p',
+        component: Page,
+        children: [{ path: 'c', component: Page, meta: { layout: { name: false } } }],
+      },
+    ])
     expect(parent.meta?.isLayout).toBe(true)
   })
 
   it('wraps nested children that declare a layout', () => {
     const setupLayouts = createSetupLayouts(Wrapper, { inheritDefaultLayout: true })
-    const [parent] = setupLayouts([{
-      path: '/p',
-      component: Page,
-      children: [{ path: 'c', component: Page, meta: { layout: 'admin' } }],
-    }])
+    const [parent] = setupLayouts([
+      {
+        path: '/p',
+        component: Page,
+        children: [{ path: 'c', component: Page, meta: { layout: 'admin' } }],
+      },
+    ])
     const child = parent.children![0]!.children![0]!
     expect(child).toMatchObject({ path: 'c', component: Wrapper, meta: { isLayout: true } })
   })
 
   it('skips the default layout for a parent when inheritDefaultLayout is false and a child has a layout', () => {
     const setupLayouts = createSetupLayouts(Wrapper, { inheritDefaultLayout: false })
-    const [parent] = setupLayouts([{
-      path: '/p',
-      component: Page,
-      children: [{ path: 'c', component: Page, meta: { layout: 'admin' } }],
-    }])
+    const [parent] = setupLayouts([
+      {
+        path: '/p',
+        component: Page,
+        children: [{ path: 'c', component: Page, meta: { layout: 'admin' } }],
+      },
+    ])
     expect(parent.component).toBe(Page)
     expect(parent.meta?.isLayout).toBeUndefined()
   })
 
   it('uses an empty path (not "/") for a nested own-layout child at the root path', () => {
     const setupLayouts = createSetupLayouts(Wrapper, { inheritDefaultLayout: true })
-    const [parent] = setupLayouts([{
-      path: '/p',
-      component: Page,
-      children: [{ path: '/', component: Page, meta: { layout: 'admin' } }],
-    }])
+    const [parent] = setupLayouts([
+      {
+        path: '/p',
+        component: Page,
+        children: [{ path: '/', component: Page, meta: { layout: 'admin' } }],
+      },
+    ])
     const child = parent.children![0]!.children![0]!
     expect(child).toMatchObject({ component: Wrapper, meta: { isLayout: true } })
     expect(child.children![0]!.path).toBe('')

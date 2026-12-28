@@ -7,7 +7,11 @@ import { normalizePath, resolveDirs } from '../src/utils'
 
 vi.mock('node:fs', async (importOriginal) => {
   const original = await importOriginal<typeof import('node:fs')>()
-  return { ...original, readdirSync: vi.fn(original.readdirSync), realpathSync: vi.fn(original.realpathSync) }
+  return {
+    ...original,
+    readdirSync: vi.fn(original.readdirSync),
+    realpathSync: vi.fn(original.realpathSync),
+  }
 })
 
 let tmp: string

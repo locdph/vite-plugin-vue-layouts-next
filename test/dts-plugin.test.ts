@@ -108,7 +108,7 @@ describe('dts in plugin mode', () => {
 
     await rm(join(root, 'layouts.d.ts'))
     watcher.emit('change', join(layouts, 'default.vue'))
-    await new Promise(resolve => setTimeout(resolve, 50))
+    await new Promise((resolve) => setTimeout(resolve, 50))
     expect(existsSync(join(root, 'layouts.d.ts'))).toBe(false)
   })
 
@@ -126,7 +126,7 @@ describe('dts in plugin mode', () => {
     await rm(join(root, 'layouts.d.ts'))
     watcher.emit('add', join(layouts, file))
     watcher.emit('unlink', join(layouts, file))
-    await new Promise(resolve => setTimeout(resolve, 50))
+    await new Promise((resolve) => setTimeout(resolve, 50))
     expect(existsSync(join(root, 'layouts.d.ts'))).toBe(false)
   })
 
@@ -140,7 +140,7 @@ describe('dts in plugin mode', () => {
     await rm(join(root, 'layouts.d.ts'))
     watcher.emit('add', `${layouts}-old/default.vue`)
     watcher.emit('unlink', `${layouts}-old/default.vue`)
-    await new Promise(resolve => setTimeout(resolve, 50))
+    await new Promise((resolve) => setTimeout(resolve, 50))
     expect(existsSync(join(root, 'layouts.d.ts'))).toBe(false)
   })
 })
@@ -220,7 +220,7 @@ describe('dts in client-side mode', () => {
 
     await rm(join(root, 'layouts.d.ts'))
     watcher.emit('change', join(layouts, 'default.vue'))
-    await new Promise(resolve => setTimeout(resolve, 50))
+    await new Promise((resolve) => setTimeout(resolve, 50))
     expect(existsSync(join(root, 'layouts.d.ts'))).toBe(false)
   })
 
@@ -237,7 +237,7 @@ describe('dts in client-side mode', () => {
     await rm(join(root, 'layouts.d.ts'))
     watcher.emit('add', join(layouts, file))
     watcher.emit('unlink', join(layouts, file))
-    await new Promise(resolve => setTimeout(resolve, 50))
+    await new Promise((resolve) => setTimeout(resolve, 50))
     expect(existsSync(join(root, 'layouts.d.ts'))).toBe(false)
   })
 
@@ -251,13 +251,15 @@ describe('dts in client-side mode', () => {
     await rm(join(root, 'layouts.d.ts'))
     watcher.emit('add', `${layouts}-old/default.vue`)
     watcher.emit('unlink', `${layouts}-old/default.vue`)
-    await new Promise(resolve => setTimeout(resolve, 50))
+    await new Promise((resolve) => setTimeout(resolve, 50))
     expect(existsSync(join(root, 'layouts.d.ts'))).toBe(false)
   })
 
   it('keeps Layout() on the client-side variant when dts is set', async () => {
     const plugin = Layout({ layoutsDirs: 'src/layouts', dts: true })
-    const result = await (plugin.load as (id: string) => Promise<{ code: string }>)('\0virtual:generated-layouts')
+    const result = await (plugin.load as (id: string) => Promise<{ code: string }>)(
+      '\0virtual:generated-layouts',
+    )
     expect(result.code).toContain('import.meta.glob("/src/layouts/**/*.vue"')
   })
 })

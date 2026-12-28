@@ -15,7 +15,13 @@ interface VirtualModuleCodeOptions {
 }
 
 export async function createVirtualModuleCode(options: VirtualModuleCodeOptions) {
-  const { layoutDir, defaultLayout, fallbackLayout, importMode, inheritDefaultLayout = true } = options
+  const {
+    layoutDir,
+    defaultLayout,
+    fallbackLayout,
+    importMode,
+    inheritDefaultLayout = true,
+  } = options
   const normalizedTarget = normalizePath(layoutDir)
   const isSync = importMode === 'sync'
   const fallbackArg = fallbackLayout ? `, '${fallbackLayout}'` : ''

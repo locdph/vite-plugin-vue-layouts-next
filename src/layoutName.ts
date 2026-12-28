@@ -6,8 +6,7 @@ const REGEX_EDGE_DASH = /^-|-$/g
 const REGEX_NUMBER = /\d/
 
 function isUppercase(char = ''): boolean | undefined {
-  if (REGEX_NUMBER.test(char))
-    return undefined
+  if (REGEX_NUMBER.test(char)) return undefined
 
   return char !== char.toLowerCase()
 }
@@ -18,11 +17,13 @@ type CaseBoundary = 'before' | 'after' | undefined
  * Where a word boundary falls when `char` follows `buffer` with no separator:
  * `before` for `aB`, `after` for `ABc` (the last upper starts the next word).
  */
-function caseBoundary(previousUpper: boolean | undefined, isUpper: boolean | undefined, buffer: string): CaseBoundary {
-  if (previousUpper === false && isUpper === true)
-    return 'before'
-  if (previousUpper === true && isUpper === false && buffer.length > 1)
-    return 'after'
+function caseBoundary(
+  previousUpper: boolean | undefined,
+  isUpper: boolean | undefined,
+  buffer: string,
+): CaseBoundary {
+  if (previousUpper === false && isUpper === true) return 'before'
+  if (previousUpper === true && isUpper === false && buffer.length > 1) return 'after'
   return undefined
 }
 
@@ -33,8 +34,7 @@ function splitByCase(value: string): string[] {
   let previousSplitter: boolean | undefined
 
   const flush = () => {
-    if (buffer)
-      parts.push(buffer)
+    if (buffer) parts.push(buffer)
   }
 
   for (const char of value) {
@@ -50,17 +50,16 @@ function splitByCase(value: string): string[] {
     }
 
     const isUpper = isUppercase(char)
-    const boundary = previousSplitter === false ? caseBoundary(previousUpper, isUpper, buffer) : undefined
+    const boundary =
+      previousSplitter === false ? caseBoundary(previousUpper, isUpper, buffer) : undefined
 
     if (boundary === 'before') {
       flush()
       buffer = char
-    }
-    else if (boundary === 'after') {
+    } else if (boundary === 'after') {
       parts.push(buffer.slice(0, -1))
       buffer = buffer.at(-1)! + char
-    }
-    else {
+    } else {
       buffer += char
     }
     previousUpper = isUpper
@@ -83,7 +82,7 @@ export function kebabCaseSegment(value: string): string {
 
 function kebabCaseSegments(segments: string[]): string {
   return segments
-    .map(segment => segment.toLowerCase())
+    .map((segment) => segment.toLowerCase())
     .join('-')
     .replace(REGEX_NON_ALPHANUMERIC, '-')
     .replace(REGEX_REPEATED_DASH, '-')
@@ -93,23 +92,21 @@ function kebabCaseSegments(segments: string[]): string {
 function resolveLayoutNameSegments(fileName: string, prefixParts: string[]): string[] {
   const fileNameParts = splitByCase(fileName)
   const fileNamePartsContent = fileNameParts.join('/').toLowerCase()
-  const layoutNameParts = prefixParts.flatMap(part => splitByCase(part))
+  const layoutNameParts = prefixParts.flatMap((part) => splitByCase(part))
   const matchedSuffix: string[] = []
   let index = prefixParts.length - 1
 
   while (index >= 0) {
     const prefixPart = prefixParts[index]!
-    matchedSuffix.unshift(...splitByCase(prefixPart).map(part => part.toLowerCase()))
+    matchedSuffix.unshift(...splitByCase(prefixPart).map((part) => part.toLowerCase()))
     const matchedSuffixContent = matchedSuffix.join('/')
 
     if (
-      fileNamePartsContent === matchedSuffixContent
-      || fileNamePartsContent.startsWith(`${matchedSuffixContent}/`)
-      || (
-        prefixPart.toLowerCase() === fileNamePartsContent
-        && prefixParts[index + 1]
-        && prefixParts[index] === prefixParts[index + 1]
-      )
+      fileNamePartsContent === matchedSuffixContent ||
+      fileNamePartsContent.startsWith(`${matchedSuffixContent}/`) ||
+      (prefixPart.toLowerCase() === fileNamePartsContent &&
+        prefixParts[index + 1] &&
+        prefixParts[index] === prefixParts[index + 1])
     ) {
       layoutNameParts.length = index
     }

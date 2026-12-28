@@ -5,7 +5,13 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
-import { createLayoutWrapper, createSetupLayouts, lazyLayout, setPageLayout, useLayout } from '../src/runtime'
+import {
+  createLayoutWrapper,
+  createSetupLayouts,
+  lazyLayout,
+  setPageLayout,
+  useLayout,
+} from '../src/runtime'
 
 function layout(name: string): Component {
   return defineComponent({
@@ -24,13 +30,19 @@ const Lazy = layout('lazy')
 const Panel = defineComponent({
   name: 'panel-layout',
   props: { title: String, sidebar: Boolean },
-  setup: props => () => h('div', { 'data-layout': 'panel', 'data-title': props.title, 'data-sidebar': String(props.sidebar) }, [h(RouterView)]),
+  setup: (props) => () =>
+    h(
+      'div',
+      { 'data-layout': 'panel', 'data-title': props.title, 'data-sidebar': String(props.sidebar) },
+      [h(RouterView)],
+    ),
 })
 const Lazy2 = layout('lazy2')
 // A bare functional layout component: no `props`/`displayName`/`__vccOpts`. Lazy entries
 // are marked explicitly via `lazyLayout`, so a plain function like this must be
 // treated as a component, not mistaken for a `() => import()` loader.
-const Fn = (_props: unknown, { slots }: { slots: any }) => h('div', { 'data-layout': 'fn' }, slots.default?.())
+const Fn = (_props: unknown, { slots }: { slots: any }) =>
+  h('div', { 'data-layout': 'fn' }, slots.default?.())
 // An Options-API `beforeRouteLeave` on a layout never runs (layouts aren't route
 // components anymore); resolving this layout should warn about it once.
 const Guarded = defineComponent({
@@ -39,8 +51,13 @@ const Guarded = defineComponent({
   setup: () => () => h('div', { 'data-layout': 'guarded' }, [h(RouterView)]),
 })
 // Resolves on a macrotask, like a real chunk: an unresolved async component renders empty until then.
-const lazyFactory = vi.fn(() => new Promise<{ default: Component }>(resolve => setTimeout(resolve, 0, { default: Lazy })))
-const lazyFactory2 = vi.fn(() => new Promise<{ default: Component }>(resolve => setTimeout(resolve, 0, { default: Lazy2 })))
+const lazyFactory = vi.fn(
+  () => new Promise<{ default: Component }>((resolve) => setTimeout(resolve, 0, { default: Lazy })),
+)
+const lazyFactory2 = vi.fn(
+  () =>
+    new Promise<{ default: Component }>((resolve) => setTimeout(resolve, 0, { default: Lazy2 })),
+)
 
 function page(text: string): Component {
   return defineComponent({
@@ -55,7 +72,8 @@ function parentPage(text: string): Component {
   return defineComponent({
     setup() {
       const current = useLayout()
-      return () => h('div', { 'data-page': text, 'data-use-layout': String(current.value) }, [h(RouterView)])
+      return () =>
+        h('div', { 'data-page': text, 'data-use-layout': String(current.value) }, [h(RouterView)])
     },
   })
 }
@@ -86,24 +104,51 @@ function defaultRoutes(): RouteRecordRaw[] {
 function nestedRoutes(): RouteRecordRaw[] {
   return [
     { path: '/', component: page('home') },
-    { path: '/news', component: parentPage('news'), children: [{ path: '', component: page('news-index'), meta: { layout: 'second' } }] },
-    { path: '/ab', component: parentPage('a-page'), meta: { layout: 'a' }, children: [{ path: 'b', component: page('b-page'), meta: { layout: 'b' } }] },
-    { path: '/sec', component: parentPage('sec'), meta: { layout: 'second' }, children: [{ path: 'raw', component: page('raw'), meta: { layout: false } }] },
+    {
+      path: '/news',
+      component: parentPage('news'),
+      children: [{ path: '', component: page('news-index'), meta: { layout: 'second' } }],
+    },
+    {
+      path: '/ab',
+      component: parentPage('a-page'),
+      meta: { layout: 'a' },
+      children: [{ path: 'b', component: page('b-page'), meta: { layout: 'b' } }],
+    },
+    {
+      path: '/sec',
+      component: parentPage('sec'),
+      meta: { layout: 'second' },
+      children: [{ path: 'raw', component: page('raw'), meta: { layout: false } }],
+    },
   ]
 }
 
 // Navigates to `initialPath` BEFORE mounting so the router plugin does not
 // perform its own initial navigation to "/" on install.
 async function createApp(opts: AppOptions = {}) {
-  const layouts = { default: Default, admin: Admin, second: Second, a: A, b: B, lazy: lazyLayout(lazyFactory), lazy2: lazyLayout(lazyFactory2), broken: lazyLayout(() => Promise.reject(new Error('chunk failed'))), fn: Fn as Component, guarded: Guarded, panel: Panel }
+  const layouts = {
+    default: Default,
+    admin: Admin,
+    second: Second,
+    a: A,
+    b: B,
+    lazy: lazyLayout(lazyFactory),
+    lazy2: lazyLayout(lazyFactory2),
+    broken: lazyLayout(() => Promise.reject(new Error('chunk failed'))),
+    fn: Fn as Component,
+    guarded: Guarded,
+    panel: Panel,
+  }
   const Wrapper = createLayoutWrapper(layouts, 'default', opts.fallbackLayout)
-  const setupLayouts = createSetupLayouts(Wrapper, { inheritDefaultLayout: opts.inheritDefaultLayout ?? true })
+  const setupLayouts = createSetupLayouts(Wrapper, {
+    inheritDefaultLayout: opts.inheritDefaultLayout ?? true,
+  })
   const router = createRouter({
     history: createMemoryHistory(),
     routes: setupLayouts(opts.routes ?? defaultRoutes()),
   })
-  if (opts.beforeEach)
-    router.beforeEach(opts.beforeEach)
+  if (opts.beforeEach) router.beforeEach(opts.beforeEach)
   await router.push(opts.initialPath ?? '/')
   const wrapper = mount(defineComponent({ setup: () => () => h(RouterView) }), {
     global: { plugins: [router] },
@@ -112,19 +157,21 @@ async function createApp(opts: AppOptions = {}) {
 }
 
 function layoutOf(wrapper: ReturnType<typeof mount>) {
-  return wrapper.find('[data-layout]').exists() ? wrapper.find('[data-layout]').attributes('data-layout') : null
+  return wrapper.find('[data-layout]').exists()
+    ? wrapper.find('[data-layout]').attributes('data-layout')
+    : null
 }
 function useLayoutOf(wrapper: ReturnType<typeof mount>) {
   return wrapper.find('[data-page]').attributes('data-use-layout')
 }
 /** Waits for a macrotask (the lazy factory) and then for Vue to re-render. */
 async function flushTimers() {
-  await new Promise(resolve => setTimeout(resolve, 0))
+  await new Promise((resolve) => setTimeout(resolve, 0))
   await flushPromises()
 }
 /** All rendered layout names, outermost first. */
 function layoutsOf(wrapper: ReturnType<typeof mount>) {
-  return wrapper.findAll('[data-layout]').map(el => el.attributes('data-layout'))
+  return wrapper.findAll('[data-layout]').map((el) => el.attributes('data-layout'))
 }
 
 afterEach(() => {
@@ -147,8 +194,7 @@ describe('layoutWrapper', () => {
     const { wrapper } = await createApp({
       initialPath: '/dyn',
       beforeEach: (to) => {
-        if (to.path === '/dyn')
-          to.meta.layout = 'admin'
+        if (to.path === '/dyn') to.meta.layout = 'admin'
       },
     })
     expect(layoutOf(wrapper)).toBe('admin')
@@ -186,22 +232,31 @@ describe('layoutWrapper', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const { wrapper } = await createApp({ initialPath: '/missing' })
     expect(layoutOf(wrapper)).toBe('default')
-    expect(warn).toHaveBeenCalledWith('[vite-plugin-vue-layouts-next] Layout "nope" not found, falling back to "default"')
+    expect(warn).toHaveBeenCalledWith(
+      '[vite-plugin-vue-layouts-next] Layout "nope" not found, falling back to "default"',
+    )
   })
 
   it('falls back to fallbackLayout for an unknown layout', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const { wrapper } = await createApp({ initialPath: '/missing', fallbackLayout: 'admin' })
     expect(layoutOf(wrapper)).toBe('admin')
-    expect(warn).toHaveBeenCalledWith('[vite-plugin-vue-layouts-next] Layout "nope" not found, falling back to "admin"')
+    expect(warn).toHaveBeenCalledWith(
+      '[vite-plugin-vue-layouts-next] Layout "nope" not found, falling back to "admin"',
+    )
   })
 
   it('warns once and renders without a layout when fallbackLayout does not exist', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const { router, wrapper } = await createApp({ initialPath: '/missing', fallbackLayout: 'ghost' })
+    const { router, wrapper } = await createApp({
+      initialPath: '/missing',
+      fallbackLayout: 'ghost',
+    })
     expect(layoutOf(wrapper)).toBeNull()
     expect(wrapper.find('[data-page="missing"]').exists()).toBe(true)
-    expect(warn).toHaveBeenCalledWith('[vite-plugin-vue-layouts-next] Fallback layout "ghost" not found, rendering without a layout')
+    expect(warn).toHaveBeenCalledWith(
+      '[vite-plugin-vue-layouts-next] Fallback layout "ghost" not found, rendering without a layout',
+    )
 
     await router.push('/')
     await router.push('/missing')
@@ -270,8 +325,7 @@ describe('layoutWrapper', () => {
     const { router, wrapper } = await createApp({
       initialPath: '/user/1',
       beforeEach: (to) => {
-        if (to.path === '/user/2')
-          to.meta.layout = 'lazy2'
+        if (to.path === '/user/2') to.meta.layout = 'lazy2'
       },
     })
     expect(layoutOf(wrapper)).toBe('default')
@@ -290,8 +344,7 @@ describe('layoutWrapper', () => {
     const { router, wrapper } = await createApp({
       initialPath: '/user/1',
       beforeEach: (to) => {
-        if (to.path === '/user/3')
-          to.meta.layout = 'broken'
+        if (to.path === '/user/3') to.meta.layout = 'broken'
       },
     })
 
@@ -302,7 +355,7 @@ describe('layoutWrapper', () => {
     expect(wrapper.find('[data-page="user"]').exists()).toBe(true)
   })
 
-  it('preloads a lazy layout chosen by the page\'s own route-level beforeEnter on the initial navigation', async () => {
+  it("preloads a lazy layout chosen by the page's own route-level beforeEnter on the initial navigation", async () => {
     // Record-level `beforeEnter` guards (parent then child) all run before ANY
     // component's `beforeRouteEnter`, so the wrapper's own `beforeRouteEnter` already
     // sees the page's `beforeEnter` mutation by the time it computes what to preload -
@@ -311,13 +364,19 @@ describe('layoutWrapper', () => {
       initialPath: '/pe',
       routes: [
         ...defaultRoutes(),
-        { path: '/pe', component: page('pe'), beforeEnter: (to) => { to.meta.layout = 'lazy2' } },
+        {
+          path: '/pe',
+          component: page('pe'),
+          beforeEnter: (to) => {
+            to.meta.layout = 'lazy2'
+          },
+        },
       ],
     })
     expect(layoutOf(wrapper)).toBe('lazy2')
   })
 
-  it('preloads a lazy layout chosen by the page\'s beforeRouteEnter on the initial navigation', async () => {
+  it("preloads a lazy layout chosen by the page's beforeRouteEnter on the initial navigation", async () => {
     // Component `beforeRouteEnter` guards run parent-first, so the wrapper's guard fully
     // resolves before the page's guard sets `to.meta.layout`. Only the wrapper's
     // `beforeResolve` guard catches it, and that needs `inject(routerKey)`, so this test
@@ -333,7 +392,10 @@ describe('layoutWrapper', () => {
     const setupLayouts = createSetupLayouts(Wrapper, { inheritDefaultLayout: true })
     const router = createRouter({
       history: createMemoryHistory(),
-      routes: setupLayouts([{ path: '/', component: page('home') }, { path: '/pr', component: PageWithGuard }]),
+      routes: setupLayouts([
+        { path: '/', component: page('home') },
+        { path: '/pr', component: PageWithGuard },
+      ]),
     })
     const wrapper = mount(defineComponent({ setup: () => () => h(RouterView) }), {
       global: { plugins: [router] },
@@ -347,20 +409,32 @@ describe('nested routes', () => {
   it('parent without layout + child layout renders default > second > page', async () => {
     const { wrapper } = await createApp({ routes: nestedRoutes(), initialPath: '/news' })
     expect(layoutsOf(wrapper)).toEqual(['default', 'second'])
-    expect(wrapper.find('[data-layout="default"] [data-page="news"] [data-layout="second"] [data-page="news-index"]').exists()).toBe(true)
+    expect(
+      wrapper
+        .find(
+          '[data-layout="default"] [data-page="news"] [data-layout="second"] [data-page="news-index"]',
+        )
+        .exists(),
+    ).toBe(true)
     expect(useLayoutOf(wrapper)).toBe('second')
   })
 
   it('parent layout a + child layout b renders a > b > page', async () => {
     const { wrapper } = await createApp({ routes: nestedRoutes(), initialPath: '/ab/b' })
     expect(layoutsOf(wrapper)).toEqual(['a', 'b'])
-    expect(wrapper.find('[data-layout="a"] [data-page="a-page"] [data-layout="b"] [data-page="b-page"]').exists()).toBe(true)
+    expect(
+      wrapper
+        .find('[data-layout="a"] [data-page="a-page"] [data-layout="b"] [data-page="b-page"]')
+        .exists(),
+    ).toBe(true)
   })
 
   it('parent layout + nested child layout: false stays inside the parent layout', async () => {
     const { wrapper } = await createApp({ routes: nestedRoutes(), initialPath: '/sec/raw' })
     expect(layoutsOf(wrapper)).toEqual(['second'])
-    expect(wrapper.find('[data-layout="second"] [data-page="sec"] [data-page="raw"]').exists()).toBe(true)
+    expect(
+      wrapper.find('[data-layout="second"] [data-page="sec"] [data-page="raw"]').exists(),
+    ).toBe(true)
   })
 
   it('setPageLayout changes only the innermost layout', async () => {
@@ -376,8 +450,7 @@ describe('nested routes', () => {
       routes: nestedRoutes(),
       initialPath: '/ab/b',
       beforeEach: (to) => {
-        if (to.path === '/ab/b')
-          to.meta.layout = 'admin'
+        if (to.path === '/ab/b') to.meta.layout = 'admin'
       },
     })
     expect(layoutsOf(wrapper)).toEqual(['a', 'admin'])
@@ -455,8 +528,7 @@ describe('setPageLayout', () => {
   it('keeps the override when a navigation is aborted by a guard', async () => {
     const { router, wrapper } = await createApp({
       beforeEach: (to) => {
-        if (to.path === '/dyn')
-          return false
+        if (to.path === '/dyn') return false
       },
     })
 
@@ -480,17 +552,39 @@ describe('layout props', () => {
   function propsRoutes(): RouteRecordRaw[] {
     return [
       { path: '/', component: page('home') },
-      { path: '/obj', component: page('obj'), meta: { layout: { name: 'panel', props: { title: 'Dashboard', sidebar: true } } } },
-      { path: '/obj-default', component: page('obj-default'), meta: { layout: { props: { title: 'Fallthrough' } } } },
+      {
+        path: '/obj',
+        component: page('obj'),
+        meta: { layout: { name: 'panel', props: { title: 'Dashboard', sidebar: true } } },
+      },
+      {
+        path: '/obj-default',
+        component: page('obj-default'),
+        meta: { layout: { props: { title: 'Fallthrough' } } },
+      },
       { path: '/obj-false', component: page('obj-false'), meta: { layout: { name: false } } },
-      { path: '/flat', component: page('flat'), meta: { layout: 'panel', layoutProps: { title: 'Flat' } } },
+      {
+        path: '/flat',
+        component: page('flat'),
+        meta: { layout: 'panel', layoutProps: { title: 'Flat' } },
+      },
       { path: '/plain', component: page('plain'), meta: { layout: 'panel' } },
-      { path: '/nested', component: parentPage('outer'), meta: { layout: { name: 'panel', props: { title: 'Outer' } } }, children: [
-        { path: 'inner', component: page('inner'), meta: { layout: { name: 'panel', props: { title: 'Inner' } } } },
-      ] },
+      {
+        path: '/nested',
+        component: parentPage('outer'),
+        meta: { layout: { name: 'panel', props: { title: 'Outer' } } },
+        children: [
+          {
+            path: 'inner',
+            component: page('inner'),
+            meta: { layout: { name: 'panel', props: { title: 'Inner' } } },
+          },
+        ],
+      },
     ]
   }
-  const panelTitles = (wrapper: ReturnType<typeof mount>) => wrapper.findAll('[data-layout="panel"]').map(el => el.attributes('data-title'))
+  const panelTitles = (wrapper: ReturnType<typeof mount>) =>
+    wrapper.findAll('[data-layout="panel"]').map((el) => el.attributes('data-title'))
 
   it('renders the named layout with props from the object syntax', async () => {
     const { wrapper } = await createApp({ routes: propsRoutes(), initialPath: '/obj' })
@@ -509,9 +603,12 @@ describe('layout props', () => {
   })
 
   it('leaves { name: false } routes unwrapped', async () => {
-    const { router, wrapper } = await createApp({ routes: propsRoutes(), initialPath: '/obj-false' })
+    const { router, wrapper } = await createApp({
+      routes: propsRoutes(),
+      initialPath: '/obj-false',
+    })
     expect(layoutOf(wrapper)).toBeNull()
-    expect(router.getRoutes().find(r => r.path === '/obj-false')!.meta.isLayout).toBeUndefined()
+    expect(router.getRoutes().find((r) => r.path === '/obj-false')!.meta.isLayout).toBeUndefined()
   })
 
   it('accepts flat meta.layoutProps next to a string layout', async () => {

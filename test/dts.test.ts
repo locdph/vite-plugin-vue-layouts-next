@@ -25,7 +25,9 @@ describe('resolveDtsPath', () => {
   })
 
   it('resolves a custom path against the root', () => {
-    expect(resolveDtsPath('types/layouts.d.ts', '/root')).toBe(resolve('/root', 'types/layouts.d.ts'))
+    expect(resolveDtsPath('types/layouts.d.ts', '/root')).toBe(
+      resolve('/root', 'types/layouts.d.ts'),
+    )
   })
 })
 
@@ -84,7 +86,9 @@ describe('generateDts', () => {
     const blocker = join(dir, 'blocker')
     await writeFile(blocker, '')
     const logger = { warn: vi.fn() }
-    await expect(generateDts(join(blocker, 'layouts.d.ts'), ['default'], logger)).resolves.toBeUndefined()
+    await expect(
+      generateDts(join(blocker, 'layouts.d.ts'), ['default'], logger),
+    ).resolves.toBeUndefined()
     expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('layouts.d.ts'))
   })
 })

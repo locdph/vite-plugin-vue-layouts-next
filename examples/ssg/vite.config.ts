@@ -4,11 +4,7 @@ import Layouts from 'vite-plugin-vue-layouts-next'
 import VueRouter from 'vue-router/vite'
 
 const config = defineConfig({
-  plugins: [
-    VueRouter(),
-    Vue(),
-    Layouts(),
-  ],
+  plugins: [VueRouter(), Vue(), Layouts()],
 })
 
 export default config

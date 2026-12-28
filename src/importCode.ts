@@ -15,8 +15,7 @@ export function getImportCode(files: FileContainer[], options: ResolvedOptions) 
         head.push(`import ${variable} from '${path}'`)
         imports.push(`'${name}': ${variable},`)
         id += 1
-      }
-      else {
+      } else {
         imports.push(`'${name}': lazyLayout(() => import('${path}')),`)
       }
     }

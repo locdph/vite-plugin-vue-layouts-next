@@ -160,9 +160,7 @@ defineProps<{
 <template>
   <div class="panel">
     <h1>{{ title }}</h1>
-    <aside v-if="sidebar">
-      ...
-    </aside>
+    <aside v-if="sidebar">...</aside>
     <router-view />
   </div>
 </template>

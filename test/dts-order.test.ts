@@ -13,10 +13,13 @@ const pendingScans: Array<() => void> = []
 
 function scan(): Promise<string[]> {
   const snapshot = [...disk]
-  return new Promise(resolve => pendingScans.push(() => resolve(snapshot)))
+  return new Promise((resolve) => pendingScans.push(() => resolve(snapshot)))
 }
 
-vi.mock('../src/files', async importOriginal => ({ ...await importOriginal<typeof import('../src/files')>(), getFilesFromPath: scan }))
+vi.mock('../src/files', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../src/files')>()),
+  getFilesFromPath: scan,
+}))
 vi.mock('tinyglobby', () => ({ glob: scan }))
 
 let root: string
@@ -44,7 +47,7 @@ function startServer(plugin: Plugin) {
 
 async function releaseNewestFirst() {
   for (let i = 0; i < 10; i++) {
-    await new Promise(resolve => setTimeout(resolve, 10))
+    await new Promise((resolve) => setTimeout(resolve, 10))
     pendingScans.pop()?.()
   }
 }
@@ -59,7 +62,7 @@ describe.each([
 
     disk = ['default.vue', 'a.vue']
     watcher.emit('add', join(layouts, 'a.vue'))
-    await new Promise(resolve => setTimeout(resolve, 10))
+    await new Promise((resolve) => setTimeout(resolve, 10))
     disk = ['default.vue', 'a.vue', 'b.vue']
     watcher.emit('add', join(layouts, 'b.vue'))
 

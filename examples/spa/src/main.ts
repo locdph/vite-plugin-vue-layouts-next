@@ -11,8 +11,7 @@ const router = createRouter({
 })
 
 router.beforeEach((to) => {
-  if (to.path.startsWith('/admin'))
-    to.meta.layout = role.value === 'admin' ? 'admin' : 'default'
+  if (to.path.startsWith('/admin')) to.meta.layout = role.value === 'admin' ? 'admin' : 'default'
 })
 
 const getRoutes = createGetRoutes(router)

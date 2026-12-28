@@ -113,7 +113,7 @@ everything else asynchronously.
 
 ```js [vite.config.js]
 Layouts({
-  importMode: name => (name === 'default' ? 'sync' : 'async'),
+  importMode: (name) => (name === 'default' ? 'sync' : 'async'),
 })
 ```
 

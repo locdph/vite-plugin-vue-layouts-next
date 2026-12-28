@@ -1,0 +1,34 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "node", "jsdoc", "vue", "vitest"],
+  "categories": {
+    "correctness": "error"
+  },
+  "options": {
+    "denyWarnings": true,
+    "reportUnusedDisableDirectives": "error"
+  },
+  "rules": {
+    "no-console": ["error", { "allow": ["warn", "error"] }],
+    "eqeqeq": ["error", "smart"],
+    "no-var": "error",
+    "prefer-const": ["error", { "destructuring": "all" }],
+    "object-shorthand": "error",
+    "prefer-template": "error",
+    "typescript/consistent-type-imports": ["error", { "disallowTypeAnnotations": false }],
+    "typescript/consistent-type-definitions": ["error", "interface"],
+    "unicorn/prefer-node-protocol": "error",
+    "import/first": "error",
+    "import/no-duplicates": "error",
+    "vitest/require-mock-type-parameters": "off"
+  },
+  "overrides": [{ "files": ["**/*.config.*"], "rules": { "no-console": "off" } }],
+  "ignorePatterns": [
+    "docs/superpowers",
+    ".superpowers",
+    "docs/.vitepress/cache",
+    "docs/.vitepress/dist",
+    "**/layouts.d.ts",
+    "**/typed-router.d.ts"
+  ]
+}

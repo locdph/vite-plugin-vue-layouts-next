@@ -63,24 +63,32 @@ describe('layout name normalization', () => {
 describe('layout import code', () => {
   it('uses Nuxt-compatible names as layout map keys', () => {
     const code = getImportCode(
-      [{
-        path: '/project/src/layouts',
-        files: [
-          'desktop/default.vue',
-          'desktop/DesktopDefault.vue',
-          'desktop-base/DesktopBase.vue',
-          'sub/layoutsub.vue',
-        ],
-      }],
+      [
+        {
+          path: '/project/src/layouts',
+          files: [
+            'desktop/default.vue',
+            'desktop/DesktopDefault.vue',
+            'desktop-base/DesktopBase.vue',
+            'sub/layoutsub.vue',
+          ],
+        },
+      ],
       createOptions(),
     )
 
-    expect(code).toContain('\'desktop-default\': lazyLayout(() => import(\'/project/src/layouts/desktop/default.vue\')),')
-    expect(code).toContain('\'desktop-base\': lazyLayout(() => import(\'/project/src/layouts/desktop-base/DesktopBase.vue\')),')
-    expect(code).toContain('\'sub-layoutsub\': lazyLayout(() => import(\'/project/src/layouts/sub/layoutsub.vue\')),')
-    expect(code).not.toContain('\'desktop/default\'')
-    expect(code).not.toContain('\'desktop/DesktopDefault\'')
-    expect(code).not.toContain('\'sub/layoutsub\'')
+    expect(code).toContain(
+      "'desktop-default': lazyLayout(() => import('/project/src/layouts/desktop/default.vue')),",
+    )
+    expect(code).toContain(
+      "'desktop-base': lazyLayout(() => import('/project/src/layouts/desktop-base/DesktopBase.vue')),",
+    )
+    expect(code).toContain(
+      "'sub-layoutsub': lazyLayout(() => import('/project/src/layouts/sub/layoutsub.vue')),",
+    )
+    expect(code).not.toContain("'desktop/default'")
+    expect(code).not.toContain("'desktop/DesktopDefault'")
+    expect(code).not.toContain("'sub/layoutsub'")
   })
 
   it('passes normalized layout names to importMode', () => {
@@ -94,10 +102,12 @@ describe('layout import code', () => {
     }
 
     getImportCode(
-      [{
-        path: '/project/src/layouts',
-        files: ['desktop/default.vue'],
-      }],
+      [
+        {
+          path: '/project/src/layouts',
+          files: ['desktop/default.vue'],
+        },
+      ],
       options,
     )
 

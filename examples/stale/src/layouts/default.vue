@@ -1,6 +1,4 @@
 <template>
-  <header id="version">
-    v0
-  </header>
+  <header id="version">v0</header>
   <RouterView />
 </template>

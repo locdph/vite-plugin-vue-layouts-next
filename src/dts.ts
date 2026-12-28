@@ -3,14 +3,16 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { RUNTIME_ID } from './RouteLayout'
 
-export function resolveDtsPath(dts: boolean | string | undefined, root: string): string | undefined {
-  if (!dts)
-    return undefined
+export function resolveDtsPath(
+  dts: boolean | string | undefined,
+  root: string,
+): string | undefined {
+  if (!dts) return undefined
   return resolve(root, dts === true ? 'layouts.d.ts' : dts)
 }
 
 export function createDtsCode(names: string[]): string {
-  const entries = [...new Set(names)].sort().map(name => `    ${JSON.stringify(name)}: unknown`)
+  const entries = [...new Set(names)].sort().map((name) => `    ${JSON.stringify(name)}: unknown`)
 
   return [
     '/* eslint-disable */',
@@ -30,20 +32,24 @@ export function createDtsCode(names: string[]): string {
 export async function writeDts(path: string, code: string): Promise<boolean> {
   const current = await readFile(path, 'utf8').catch(() => undefined)
   // Rewriting identical content would still wake up `tsc --watch` and Vite's watcher.
-  if (current === code)
-    return false
+  if (current === code) return false
 
   await mkdir(dirname(path), { recursive: true })
   await writeFile(path, code)
   return true
 }
 
-export async function generateDts(path: string, names: string[], logger: Pick<Logger, 'warn'>): Promise<void> {
+export async function generateDts(
+  path: string,
+  names: string[],
+  logger: Pick<Logger, 'warn'>,
+): Promise<void> {
   try {
     await writeDts(path, createDtsCode(names))
-  }
-  catch (error) {
-    logger.warn(`[vite-plugin-vue-layouts-next] Could not write ${path}: ${(error as Error).message}`)
+  } catch (error) {
+    logger.warn(
+      `[vite-plugin-vue-layouts-next] Could not write ${path}: ${(error as Error).message}`,
+    )
   }
 }
 
