@@ -1,10 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
-import {
-  groupIconMdPlugin,
-  groupIconVitePlugin,
-} from 'vitepress-plugin-group-icons'
+import { groupIconMdPlugin, groupIconVitePlugin } from 'vitepress-plugin-group-icons'
 import llmstxt from 'vitepress-plugin-llms'
 
 const packageJson = JSON.parse(
@@ -102,9 +99,7 @@ export default defineConfig({
         },
         {
           text: 'Reference',
-          items: [
-            { text: 'Config Reference', link: '/config/' },
-          ],
+          items: [{ text: 'Config Reference', link: '/config/' }],
         },
       ],
       '/config/': [

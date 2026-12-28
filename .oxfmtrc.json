@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "semi": false,
+  "singleQuote": true,
+  "ignorePatterns": [
+    "CHANGELOG.md",
+    "docs/superpowers",
+    ".superpowers",
+    "**/layouts.d.ts",
+    "**/typed-router.d.ts"
+  ]
+}

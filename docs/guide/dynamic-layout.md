@@ -11,8 +11,7 @@ So a guard can decide the layout, for example based on a user role:
 
 ```ts [src/router.ts]
 router.beforeEach((to) => {
-  if (to.path.startsWith('/admin'))
-    to.meta.layout = user.role === 'admin' ? 'admin' : 'default'
+  if (to.path.startsWith('/admin')) to.meta.layout = user.role === 'admin' ? 'admin' : 'default'
 })
 ```
 
@@ -26,12 +25,8 @@ import { setPageLayout } from 'virtual:generated-layouts'
 </script>
 
 <template>
-  <button @click="setPageLayout('focus')">
-    Focus mode
-  </button>
-  <button @click="setPageLayout(false)">
-    No layout
-  </button>
+  <button @click="setPageLayout('focus')">Focus mode</button>
+  <button @click="setPageLayout(false)">No layout</button>
 </template>
 ```
 

@@ -16,21 +16,13 @@ function toggleRole() {
     </div>
     <p>
       Role: {{ role }}
-      <button @click="toggleRole">
-        Toggle role
-      </button>
-      <router-link to="/admin">
-        Go to admin
-      </router-link>
+      <button @click="toggleRole">Toggle role</button>
+      <router-link to="/admin"> Go to admin </router-link>
     </p>
     <p>
       In place:
-      <button @click="setPageLayout('admin')">
-        Preview admin layout here
-      </button>
-      <button @click="setPageLayout(false)">
-        Drop the layout
-      </button>
+      <button @click="setPageLayout('admin')">Preview admin layout here</button>
+      <button @click="setPageLayout(false)">Drop the layout</button>
     </p>
     <router-view />
   </main>

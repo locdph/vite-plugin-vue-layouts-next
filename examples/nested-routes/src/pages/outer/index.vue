@@ -9,15 +9,9 @@ const layout = useLayout()
   <div>
     <p>/outer/index.vue - innermost layout: {{ layout }}</p>
     <p>
-      <button @click="setPageLayout('module1layout')">
-        Swap inner to module1layout
-      </button>
-      <button @click="setPageLayout(false)">
-        Drop inner layout
-      </button>
-      <button @click="setPageLayout('sub-layoutsub')">
-        Reset inner
-      </button>
+      <button @click="setPageLayout('module1layout')">Swap inner to module1layout</button>
+      <button @click="setPageLayout(false)">Drop inner layout</button>
+      <button @click="setPageLayout('sub-layoutsub')">Reset inner</button>
     </p>
   </div>
 </template>

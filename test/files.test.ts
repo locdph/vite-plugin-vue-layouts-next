@@ -28,11 +28,9 @@ function createOptions(overrides: Partial<ResolvedOptions> = {}): ResolvedOption
 async function withTmpDirs(dirs: string[], run: (tmp: string) => void | Promise<void>) {
   const tmp = await mkdtemp(join(tmpdir(), 'vue-layouts-'))
   try {
-    for (const dir of dirs)
-      await mkdir(join(tmp, dir), { recursive: true })
+    for (const dir of dirs) await mkdir(join(tmp, dir), { recursive: true })
     await run(tmp)
-  }
-  finally {
+  } finally {
     await rm(tmp, { recursive: true, force: true })
   }
 }
@@ -59,13 +57,12 @@ describe('getFilesFromPath', () => {
   it('does not return the contents of a directory whose name matches the extension', async () => {
     const files = await getFilesFromPath(layoutsRoot, createOptions())
 
-    expect(files.filter(file => file.startsWith('group.vue/'))).toEqual([])
+    expect(files.filter((file) => file.startsWith('group.vue/'))).toEqual([])
   })
 
   it('expands brace ranges in exclude', async () => {
     await withTmpDirs(['1', '2', '10', 'keep'], async (tmp) => {
-      for (const dir of ['1', '2', '10', 'keep'])
-        await writeFile(join(tmp, dir, 'layout.vue'), '')
+      for (const dir of ['1', '2', '10', 'keep']) await writeFile(join(tmp, dir, 'layout.vue'), '')
 
       const files = await getFilesFromPath(tmp, createOptions({ exclude: ['{1..10}/**'] }))
 
@@ -116,16 +113,18 @@ describe('resolveDirs', () => {
 
   it('expands a leading brace of absolute roots', () => {
     const modules = normalizePath(resolve(dirsRoot, 'src/modules'))
-    const dirs = resolveDirs(`{${modules}/admin,${modules}/blog,${modules}/admin}/**/layouts`, fixturesRoot)
+    const dirs = resolveDirs(
+      `{${modules}/admin,${modules}/blog,${modules}/admin}/**/layouts`,
+      fixturesRoot,
+    )
 
-    expect(dirs.sort()).toEqual([
-      `${modules}/admin/layouts`,
-      `${modules}/blog/layouts`,
-    ])
+    expect(dirs.sort()).toEqual([`${modules}/admin/layouts`, `${modules}/blog/layouts`])
   })
 
   it('ignores a trailing slash on a `**` pattern', () => {
-    expect(resolveDirs('src/**/layouts/', dirsRoot).sort()).toEqual(resolveDirs('src/**/layouts', dirsRoot).sort())
+    expect(resolveDirs('src/**/layouts/', dirsRoot).sort()).toEqual(
+      resolveDirs('src/**/layouts', dirsRoot).sort(),
+    )
   })
 
   it('keeps plain-path alternatives of a leading brace that exist', () => {
@@ -139,14 +138,23 @@ describe('resolveDirs', () => {
   })
 
   it('expands multi-digit, padded and stepped brace ranges', async () => {
-    await withTmpDirs(['1/x/layouts', '2/layouts', '5/layouts', '10/layouts', '01/layouts', 'src/layouts'], (tmp) => {
-      const expected = (dirs: string[]) => dirs.map(dir => normalizePath(join(tmp, dir))).sort()
+    await withTmpDirs(
+      ['1/x/layouts', '2/layouts', '5/layouts', '10/layouts', '01/layouts', 'src/layouts'],
+      (tmp) => {
+        const expected = (dirs: string[]) => dirs.map((dir) => normalizePath(join(tmp, dir))).sort()
 
-      expect(resolveDirs('{1..10}/**/layouts', tmp).sort()).toEqual(expected(['1/x/layouts', '2/layouts', '5/layouts', '10/layouts']))
-      expect(resolveDirs('{01..03}/**/layouts', tmp).sort()).toEqual(expected(['01/layouts']))
-      expect(resolveDirs('{1..9..4}/**/layouts', tmp).sort()).toEqual(expected(['1/x/layouts', '5/layouts']))
-      expect(resolveDirs('{{1..2},src}/**/layouts', tmp).sort()).toEqual(expected(['1/x/layouts', '2/layouts', 'src/layouts']))
-    })
+        expect(resolveDirs('{1..10}/**/layouts', tmp).sort()).toEqual(
+          expected(['1/x/layouts', '2/layouts', '5/layouts', '10/layouts']),
+        )
+        expect(resolveDirs('{01..03}/**/layouts', tmp).sort()).toEqual(expected(['01/layouts']))
+        expect(resolveDirs('{1..9..4}/**/layouts', tmp).sort()).toEqual(
+          expected(['1/x/layouts', '5/layouts']),
+        )
+        expect(resolveDirs('{{1..2},src}/**/layouts', tmp).sort()).toEqual(
+          expected(['1/x/layouts', '2/layouts', 'src/layouts']),
+        )
+      },
+    )
   })
 
   it('keeps an escaped comma inside a brace alternative', async () => {
@@ -175,11 +183,14 @@ describe('resolveDirs', () => {
   })
 
   it('keeps escaped braces after `**` literal', async () => {
-    await withTmpDirs(['src/a/layouts{admin,legacy}', 'src/b/layoutsadmin', 'src/c/layoutslegacy'], (tmp) => {
-      expect(resolveDirs('src/**/layouts\\{admin,legacy\\}', tmp)).toEqual([
-        normalizePath(join(tmp, 'src/a/layouts{admin,legacy}')),
-      ])
-    })
+    await withTmpDirs(
+      ['src/a/layouts{admin,legacy}', 'src/b/layoutsadmin', 'src/c/layoutslegacy'],
+      (tmp) => {
+        expect(resolveDirs('src/**/layouts\\{admin,legacy\\}', tmp)).toEqual([
+          normalizePath(join(tmp, 'src/a/layouts{admin,legacy}')),
+        ])
+      },
+    )
   })
 
   it('returns shallower directories first', async () => {
@@ -193,18 +204,24 @@ describe('resolveDirs', () => {
 
   it('treats `[!b]` as a negated class', async () => {
     await withTmpDirs(['src/a/layouts', 'src/b/layouts'], (tmp) => {
-      expect(resolveDirs('src/[!b]/**/layouts', tmp)).toEqual([normalizePath(join(tmp, 'src/a/layouts'))])
+      expect(resolveDirs('src/[!b]/**/layouts', tmp)).toEqual([
+        normalizePath(join(tmp, 'src/a/layouts')),
+      ])
     })
   })
 
   it('keeps a leading `!` in a static segment literal', async () => {
     await withTmpDirs(['src/!admin/x/layouts', 'src/admin/layouts'], (tmp) => {
-      expect(resolveDirs('src/!admin/**/layouts', tmp)).toEqual([normalizePath(join(tmp, 'src/!admin/x/layouts'))])
+      expect(resolveDirs('src/!admin/**/layouts', tmp)).toEqual([
+        normalizePath(join(tmp, 'src/!admin/x/layouts')),
+      ])
     })
   })
 
   it('ignores repeated slashes after `**`', () => {
-    expect(resolveDirs('src/**//layouts', dirsRoot).sort()).toEqual(resolveDirs('src/**/layouts', dirsRoot).sort())
+    expect(resolveDirs('src/**//layouts', dirsRoot).sort()).toEqual(
+      resolveDirs('src/**/layouts', dirsRoot).sort(),
+    )
   })
 
   it('walks below a non-expanding brace in the base', async () => {
@@ -218,13 +235,11 @@ describe('resolveDirs', () => {
   it('does not include the base directory of a trailing `**`', () => {
     const dirs = resolveDirs(`${normalizePath(dirsRoot)}/src/modules/**`, fixturesRoot)
 
-    expect(dirs.sort()).toEqual([
-      'admin',
-      'admin/layouts',
-      'admin/layouts/drafts',
-      'blog',
-      'blog/layouts',
-    ].map(dir => normalizePath(resolve(dirsRoot, 'src/modules', dir))))
+    expect(dirs.sort()).toEqual(
+      ['admin', 'admin/layouts', 'admin/layouts/drafts', 'blog', 'blog/layouts'].map((dir) =>
+        normalizePath(resolve(dirsRoot, 'src/modules', dir)),
+      ),
+    )
   })
 
   it('matches symlinked directories and survives symlink loops', async () => {
@@ -234,7 +249,11 @@ describe('resolveDirs', () => {
       await mkdir(join(tmp, 'src', 'layouts'), { recursive: true })
       await mkdir(join(tmp, 'src', 'module'), { recursive: true })
       // `junction` lets the test create directory links on Windows without admin rights.
-      await symlink(join(tmp, 'shared', 'layouts'), join(tmp, 'src', 'module', 'layouts'), 'junction')
+      await symlink(
+        join(tmp, 'shared', 'layouts'),
+        join(tmp, 'src', 'module', 'layouts'),
+        'junction',
+      )
       await symlink(join(tmp, 'src'), join(tmp, 'src', 'module', 'loop'), 'junction')
 
       const dirs = resolveDirs(`${normalizePath(tmp)}/src/**/layouts`, fixturesRoot)
@@ -243,8 +262,7 @@ describe('resolveDirs', () => {
         normalizePath(join(tmp, 'src', 'layouts')),
         normalizePath(join(tmp, 'src', 'module', 'layouts')),
       ])
-    }
-    finally {
+    } finally {
       await rm(tmp, { recursive: true, force: true })
     }
   })
@@ -257,7 +275,12 @@ describe('resolveDirs', () => {
     const dirs = resolveDirs(['src/layouts', 'src/modules/**/layouts'], dirsRoot).sort()
     const options = createOptions({ layoutsDirs: dirs, exclude: ['**/drafts/**'] })
 
-    const scanned = await Promise.all(dirs.map(async dir => [normalizePath(relative(dirsRoot, dir)), (await getFilesFromPath(dir, options)).sort()]))
+    const scanned = await Promise.all(
+      dirs.map(async (dir) => [
+        normalizePath(relative(dirsRoot, dir)),
+        (await getFilesFromPath(dir, options)).sort(),
+      ]),
+    )
 
     expect(scanned).toEqual([
       ['src/layouts', ['default.vue']],

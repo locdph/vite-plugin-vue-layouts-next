@@ -1,3 +1,4 @@
+import type { Logger } from 'vite'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -25,7 +26,9 @@ describe('resolveDtsPath', () => {
   })
 
   it('resolves a custom path against the root', () => {
-    expect(resolveDtsPath('types/layouts.d.ts', '/root')).toBe(resolve('/root', 'types/layouts.d.ts'))
+    expect(resolveDtsPath('types/layouts.d.ts', '/root')).toBe(
+      resolve('/root', 'types/layouts.d.ts'),
+    )
   })
 })
 
@@ -76,15 +79,17 @@ describe('writeDts', () => {
 describe('generateDts', () => {
   it('writes the rendered code', async () => {
     const path = join(dir, 'layouts.d.ts')
-    await generateDts(path, ['default'], { warn: vi.fn() })
+    await generateDts(path, ['default'], { warn: vi.fn<Logger['warn']>() })
     expect(await readFile(path, 'utf8')).toBe(createDtsCode(['default']))
   })
 
   it('warns instead of throwing when the file cannot be written', async () => {
     const blocker = join(dir, 'blocker')
     await writeFile(blocker, '')
-    const logger = { warn: vi.fn() }
-    await expect(generateDts(join(blocker, 'layouts.d.ts'), ['default'], logger)).resolves.toBeUndefined()
+    const logger = { warn: vi.fn<Logger['warn']>() }
+    await expect(
+      generateDts(join(blocker, 'layouts.d.ts'), ['default'], logger),
+    ).resolves.toBeUndefined()
     expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('layouts.d.ts'))
   })
 })

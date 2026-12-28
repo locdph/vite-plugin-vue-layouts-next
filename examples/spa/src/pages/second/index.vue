@@ -11,12 +11,8 @@ const emit = defineEmits<{ setColor: [color: string] }>()
     <p>Second level layout.</p>
     <p>Prop from layout: {{ greeting }}</p>
     <p>
-      <button @click="emit('setColor', 'lightgreen')">
-        Tell the layout to go green
-      </button>
-      <button @click="emit('setColor', 'lightyellow')">
-        Back to the layout prop color
-      </button>
+      <button @click="emit('setColor', 'lightgreen')">Tell the layout to go green</button>
+      <button @click="emit('setColor', 'lightyellow')">Back to the layout prop color</button>
     </p>
     <router-view />
   </div>

@@ -29,16 +29,19 @@ export interface ResolvedLayoutMeta {
   props: LayoutProps | undefined
 }
 
-export function readLayoutMeta(meta: Pick<RouteMeta, 'layout' | 'layoutProps'> | undefined): ResolvedLayoutMeta {
+export function readLayoutMeta(
+  meta: Pick<RouteMeta, 'layout' | 'layoutProps'> | undefined,
+): ResolvedLayoutMeta {
   const layout = meta?.layout
   if (layout !== null && typeof layout === 'object')
     return { name: layout.name, props: layout.props ?? meta?.layoutProps }
   return { name: layout, props: meta?.layoutProps }
 }
 
-export function declaresLayout(meta: Pick<RouteMeta, 'layout' | 'layoutProps'> | undefined): boolean {
+export function declaresLayout(
+  meta: Pick<RouteMeta, 'layout' | 'layoutProps'> | undefined,
+): boolean {
   const layout = meta?.layout
-  if (layout !== null && typeof layout === 'object')
-    return layout.name !== false
+  if (layout !== null && typeof layout === 'object') return layout.name !== false
   return !!layout
 }

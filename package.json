@@ -1,25 +1,31 @@
 {
   "name": "vite-plugin-vue-layouts-next",
-  "type": "module",
   "version": "3.3.3",
-  "packageManager": "pnpm@12.30.1",
   "description": "Router based layout plugin for Vite 8, Vue 3 and Vue Router 5.",
-  "author": "loicduong",
-  "license": "MIT",
-  "funding": "https://github.com/sponsors/loicduong",
+  "keywords": [
+    "typescript",
+    "vite",
+    "vite-plugin",
+    "vue",
+    "vue-router"
+  ],
   "homepage": "https://github.com/loicduong/vite-plugin-vue-layouts-next",
+  "bugs": "https://github.com/loicduong/vite-plugin-vue-layouts-next/issues",
+  "license": "MIT",
+  "author": "loicduong",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/loicduong/vite-plugin-vue-layouts-next.git"
   },
-  "bugs": "https://github.com/loicduong/vite-plugin-vue-layouts-next/issues",
-  "keywords": [
-    "typescript",
-    "vite-plugin",
-    "vite",
-    "vue-router",
-    "vue"
+  "funding": "https://github.com/sponsors/loicduong",
+  "files": [
+    "client.d.ts",
+    "dist"
   ],
+  "type": "module",
+  "main": "./dist/index.mjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
   "exports": {
     ".": {
       "types": "./dist/index.d.mts",
@@ -34,13 +40,6 @@
     },
     "./*": "./*"
   },
-  "main": "./dist/index.mjs",
-  "module": "./dist/index.mjs",
-  "types": "./dist/index.d.mts",
-  "files": [
-    "client.d.ts",
-    "dist"
-  ],
   "scripts": {
     "dev": "npm run build -- --watch",
     "build": "tsdown",
@@ -61,15 +60,12 @@
     "docs:dev": "npm -C docs run dev",
     "docs:build": "npm -C docs run build",
     "docs:preview": "npm -C docs run preview",
-    "lint": "eslint",
-    "lint:fix": "eslint --fix",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "test": "vitest run",
     "typecheck": "tsc && tsc -p test/types/registry && tsc -p test/types/fallback && tsc -p examples/spa"
-  },
-  "peerDependencies": {
-    "vite": "^6.0.0 || ^7.0.0 || ^8.0.0",
-    "vue": "^3.2.4",
-    "vue-router": "^4.0.11 || ^5.0.0"
   },
   "dependencies": {
     "brace-expansion": "catalog:",
@@ -78,7 +74,6 @@
     "tinyglobby": "catalog:"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "catalog:",
     "@types/debug": "catalog:",
     "@types/node": "catalog:",
     "@types/picomatch": "catalog:",
@@ -87,16 +82,20 @@
     "bumpp": "catalog:",
     "conventional-changelog-cli": "catalog:",
     "cross-env": "catalog:",
-    "eslint": "catalog:",
-    "eslint-plugin-format": "catalog:",
-    "eslint-plugin-slop": "catalog:",
-    "eslint-plugin-sonarjs": "catalog:",
     "happy-dom": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:",
     "vue": "catalog:",
     "vue-router": "catalog:"
-  }
+  },
+  "peerDependencies": {
+    "vite": "^6.0.0 || ^7.0.0 || ^8.0.0",
+    "vue": "^3.2.4",
+    "vue-router": "^4.0.11 || ^5.0.0"
+  },
+  "packageManager": "pnpm@12.30.1"
 }

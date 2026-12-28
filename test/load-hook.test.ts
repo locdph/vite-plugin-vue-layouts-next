@@ -1,4 +1,4 @@
-import type { Plugin } from 'vite'
+import type { Plugin, ViteDevServer } from 'vite'
 import { EventEmitter } from 'node:events'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -13,11 +13,9 @@ const fixturesRoot = resolve(fileURLToPath(import.meta.url), '..', 'fixtures')
 
 function getLoadFunction(plugin: Plugin) {
   const hook = plugin.load
-  if (!hook)
-    return undefined
+  if (!hook) return undefined
 
-  if (typeof hook === 'function')
-    return hook as (id: string) => unknown | Promise<unknown>
+  if (typeof hook === 'function') return hook as (id: string) => unknown | Promise<unknown>
 
   const maybeHandler = (hook as { handler?: unknown }).handler
   if (typeof maybeHandler === 'function')
@@ -53,16 +51,22 @@ describe('load hook return shape', () => {
     })
 
     it('builds the layouts map with normalizeLayoutName from the runtime', async () => {
-      const plugin = ClientSideLayout({ layoutsDirs: 'src/layouts', defaultLayout: 'main', inheritDefaultLayout: false }) as Plugin
+      const plugin = ClientSideLayout({
+        layoutsDirs: 'src/layouts',
+        defaultLayout: 'main',
+        inheritDefaultLayout: false,
+      }) as Plugin
       const load = getLoadFunction(plugin)
-      const result = await load!(MODULE_ID_NULL) as { code: string }
+      const result = (await load!(MODULE_ID_NULL)) as { code: string }
 
-      expect(result.code).toContain('from \'vite-plugin-vue-layouts-next/runtime\'')
+      expect(result.code).toContain("from 'vite-plugin-vue-layouts-next/runtime'")
       expect(result.code).toContain('export { createGetRoutes, setPageLayout, useLayout }')
       expect(result.code).toContain('import.meta.glob("/src/layouts/**/*.vue", { eager: false })')
       expect(result.code).toContain('normalizeLayoutName(name.replace("/src/layouts/", \'\'))')
-      expect(result.code).toContain('const LayoutWrapper = createLayoutWrapper(layouts, \'main\')')
-      expect(result.code).toContain('export const setupLayouts = createSetupLayouts(LayoutWrapper, { inheritDefaultLayout: false })')
+      expect(result.code).toContain("const LayoutWrapper = createLayoutWrapper(layouts, 'main')")
+      expect(result.code).toContain(
+        'export const setupLayouts = createSetupLayouts(LayoutWrapper, { inheritDefaultLayout: false })',
+      )
       expect(result.code).toContain('lazyLayout')
       expect(result.code).not.toContain('function normalizeLayoutName(file)')
       expect(result.code).not.toContain('function deepSetupLayout')
@@ -71,21 +75,21 @@ describe('load hook return shape', () => {
     it('reads the directory from layoutsDirs', async () => {
       const plugin = ClientSideLayout({ layoutsDirs: 'src/mylayouts' }) as Plugin
       const load = getLoadFunction(plugin)
-      const result = await load!(MODULE_ID_NULL) as { code: string }
+      const result = (await load!(MODULE_ID_NULL)) as { code: string }
       expect(result.code).toContain('import.meta.glob("/src/mylayouts/**/*.vue"')
     })
 
     it('still accepts the deprecated layoutDir alias', async () => {
       const plugin = ClientSideLayout({ layoutDir: 'src/legacy' }) as Plugin
       const load = getLoadFunction(plugin)
-      const result = await load!(MODULE_ID_NULL) as { code: string }
+      const result = (await load!(MODULE_ID_NULL)) as { code: string }
       expect(result.code).toContain('import.meta.glob("/src/legacy/**/*.vue"')
     })
 
     it('prefers layoutsDirs over layoutDir when both are given', async () => {
       const plugin = ClientSideLayout({ layoutsDirs: 'src/new', layoutDir: 'src/old' }) as Plugin
       const load = getLoadFunction(plugin)
-      const result = await load!(MODULE_ID_NULL) as { code: string }
+      const result = (await load!(MODULE_ID_NULL)) as { code: string }
       expect(result.code).toContain('import.meta.glob("/src/new/**/*.vue"')
       expect(result.code).not.toContain('src/old')
     })
@@ -93,7 +97,7 @@ describe('load hook return shape', () => {
     it('uses eager glob and module.default in sync mode', async () => {
       const plugin = ClientSideLayout({ layoutsDirs: 'src/layouts', importMode: 'sync' }) as Plugin
       const load = getLoadFunction(plugin)
-      const result = await load!(MODULE_ID_NULL) as { code: string }
+      const result = (await load!(MODULE_ID_NULL)) as { code: string }
       expect(result.code).toContain('{ eager: true }')
       expect(result.code).toContain('layouts[key] = module.default')
     })
@@ -101,7 +105,7 @@ describe('load hook return shape', () => {
     it('uses lazy glob and lazyLayout(module) in async mode', async () => {
       const plugin = ClientSideLayout({ layoutsDirs: 'src/layouts' }) as Plugin
       const load = getLoadFunction(plugin)
-      const result = await load!(MODULE_ID_NULL) as { code: string }
+      const result = (await load!(MODULE_ID_NULL)) as { code: string }
       expect(result.code).toContain('{ eager: false }')
       expect(result.code).toContain('layouts[key] = lazyLayout(module)')
       expect(result.code).toContain('lazyLayout')
@@ -109,10 +113,15 @@ describe('load hook return shape', () => {
   })
 
   it('passes fallbackLayout to the wrapper', async () => {
-    const plugin = ClientSideLayout({ layoutsDirs: 'src/layouts', fallbackLayout: 'blank' }) as Plugin
+    const plugin = ClientSideLayout({
+      layoutsDirs: 'src/layouts',
+      fallbackLayout: 'blank',
+    }) as Plugin
     const load = getLoadFunction(plugin)
-    const result = await load!(MODULE_ID_NULL) as { code: string }
-    expect(result.code).toContain('const LayoutWrapper = createLayoutWrapper(layouts, \'default\', \'blank\')')
+    const result = (await load!(MODULE_ID_NULL)) as { code: string }
+    expect(result.code).toContain(
+      "const LayoutWrapper = createLayoutWrapper(layouts, 'default', 'blank')",
+    )
   })
 
   describe('layout (server/resolved)', () => {
@@ -149,12 +158,14 @@ describe('load hook return shape', () => {
       }) as Plugin & { configResolved: (config: { root: string }) => void }
       plugin.configResolved!({ root: fixturesRoot })
       const load = getLoadFunction(plugin)
-      const result = await load!(MODULE_ID_VIRTUAL) as { code: string }
+      const result = (await load!(MODULE_ID_VIRTUAL)) as { code: string }
 
-      expect(result.code).toContain('from \'vite-plugin-vue-layouts-next/runtime\'')
+      expect(result.code).toContain("from 'vite-plugin-vue-layouts-next/runtime'")
       expect(result.code).toContain('export { createGetRoutes, setPageLayout, useLayout }')
-      expect(result.code).toContain('const LayoutWrapper = createLayoutWrapper(layouts, \'main\')')
-      expect(result.code).toContain('export const setupLayouts = createSetupLayouts(LayoutWrapper, { inheritDefaultLayout: false })')
+      expect(result.code).toContain("const LayoutWrapper = createLayoutWrapper(layouts, 'main')")
+      expect(result.code).toContain(
+        'export const setupLayouts = createSetupLayouts(LayoutWrapper, { inheritDefaultLayout: false })',
+      )
       expect(result.code).toContain('lazyLayout')
       expect(result.code).not.toContain('function deepSetupLayout')
     })
@@ -165,8 +176,10 @@ describe('fallbackLayout option', () => {
   it('keeps the client-side implementation and passes the option on', async () => {
     const plugin = Layout({ layoutsDirs: 'src/layouts', fallbackLayout: 'blank' }) as Plugin
     const load = getLoadFunction(plugin)
-    const result = await load!(MODULE_ID_NULL) as { code: string }
-    expect(result.code).toContain('const LayoutWrapper = createLayoutWrapper(layouts, \'default\', \'blank\')')
+    const result = (await load!(MODULE_ID_NULL)) as { code: string }
+    expect(result.code).toContain(
+      "const LayoutWrapper = createLayoutWrapper(layouts, 'default', 'blank')",
+    )
   })
 
   it('passes fallbackLayout to the wrapper in the resolved implementation', async () => {
@@ -177,8 +190,10 @@ describe('fallbackLayout option', () => {
     }) as Plugin & { configResolved: (config: { root: string }) => void }
     plugin.configResolved!({ root: fixturesRoot })
     const load = getLoadFunction(plugin)
-    const result = await load!(MODULE_ID_VIRTUAL) as { code: string }
-    expect(result.code).toContain('const LayoutWrapper = createLayoutWrapper(layouts, \'default\', \'blank\')')
+    const result = (await load!(MODULE_ID_VIRTUAL)) as { code: string }
+    expect(result.code).toContain(
+      "const LayoutWrapper = createLayoutWrapper(layouts, 'default', 'blank')",
+    )
   })
 })
 
@@ -194,14 +209,16 @@ describe('dev server watcher', () => {
 
     plugin.configResolved!({ root: fixturesRoot })
 
-    const watcher = Object.assign(new EventEmitter(), { add: vi.fn() })
-    const invalidateModule = vi.fn()
-    const send = vi.fn()
+    const watcher = Object.assign(new EventEmitter(), {
+      add: vi.fn<ViteDevServer['watcher']['add']>(),
+    })
+    const invalidateModule = vi.fn<ViteDevServer['moduleGraph']['invalidateModule']>()
+    const send = vi.fn<ViteDevServer['ws']['send']>()
     const layoutModule = {}
     plugin.configureServer!({
       watcher,
       moduleGraph: {
-        getModuleById: vi.fn(() => layoutModule),
+        getModuleById: vi.fn<() => typeof layoutModule>(() => layoutModule),
         invalidateModule,
       },
       ws: { send },
@@ -238,13 +255,16 @@ describe('dev server watcher', () => {
     expect(send).not.toHaveBeenCalled()
   })
 
-  it.each(['add', 'unlink'])('ignores %s events in a sibling folder that shares the prefix', (event) => {
-    const { watcher, invalidateModule, send } = startServer()
+  it.each(['add', 'unlink'])(
+    'ignores %s events in a sibling folder that shares the prefix',
+    (event) => {
+      const { watcher, invalidateModule, send } = startServer()
 
-    watcher.emit(event, resolve(fixturesRoot, 'layouts-old/default.vue'))
-    expect(invalidateModule).not.toHaveBeenCalled()
-    expect(send).not.toHaveBeenCalled()
-  })
+      watcher.emit(event, resolve(fixturesRoot, 'layouts-old/default.vue'))
+      expect(invalidateModule).not.toHaveBeenCalled()
+      expect(send).not.toHaveBeenCalled()
+    },
+  )
 
   // https://github.com/loicduong/vite-plugin-vue-layouts-next/issues/63
   it('leaves an edited layout file to Vue HMR', () => {
@@ -267,11 +287,14 @@ describe('dev server watcher', () => {
 
     plugin.configResolved!({ root: fixturesRoot })
 
-    const add = vi.fn()
+    const add = vi.fn<ViteDevServer['watcher']['add']>()
     plugin.configureServer!({
-      watcher: { add, on: vi.fn() },
-      moduleGraph: { getModuleById: vi.fn(), invalidateModule: vi.fn() },
-      ws: { send: vi.fn() },
+      watcher: { add, on: vi.fn<ViteDevServer['watcher']['on']>() },
+      moduleGraph: {
+        getModuleById: vi.fn<ViteDevServer['moduleGraph']['getModuleById']>(),
+        invalidateModule: vi.fn<ViteDevServer['moduleGraph']['invalidateModule']>(),
+      },
+      ws: { send: vi.fn<ViteDevServer['ws']['send']>() },
     })
 
     expect(add).toHaveBeenCalledWith([normalizePath(resolve(fixturesRoot, 'layouts'))])

@@ -25,7 +25,6 @@ onlyBuiltDependencies:
 
 catalog:
   entries:
-    '@antfu/eslint-config': ^9.5.1
     '@types/debug': ^4.1.13
     '@types/node': ^22.20.8
     '@types/picomatch': ^4.0.3
@@ -37,12 +36,10 @@ catalog:
     conventional-changelog-cli: ^5.0.0
     cross-env: ^10.1.0
     debug: ^4.4.3
-    eslint: ^10.17.0
-    eslint-plugin-format: ^2.0.1
-    eslint-plugin-slop: ^0.1.3
-    eslint-plugin-sonarjs: ^4.2.3
     happy-dom: ^21.0.4
     nodemon: ^3.1.14
+    oxfmt: ^0.84.0
+    oxlint: ^1.99.0
     picomatch: ^4.0.7
     tinyglobby: ^0.2.17
     tsdown: ^0.23.11

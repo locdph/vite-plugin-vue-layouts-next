@@ -13,7 +13,7 @@ const config = defineConfig({
       layoutsDirs: ['src/layouts', 'src/module1/layouts', 'src/module2/layouts'],
       // `src/layouts/drafts/*` is scanned but dropped, so pages asking for it fall back to `default`.
       exclude: ['**/drafts/**'],
-      importMode: name => (name === 'default' ? 'sync' : 'async'),
+      importMode: (name) => (name === 'default' ? 'sync' : 'async'),
       dts: true,
     }),
   ],

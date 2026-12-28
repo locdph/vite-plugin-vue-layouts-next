@@ -28,7 +28,9 @@ export async function getFilesFromPath(path: string, options: ResolvedOptions): 
  * Whether a path relative to a layouts directory would be picked up by `getFilesFromPath`,
  * so the watcher only reacts to files that can change the set of layouts.
  */
-export function createLayoutFileFilter(options: ResolvedOptions): (relativePath: string) => boolean {
+export function createLayoutFileFilter(
+  options: ResolvedOptions,
+): (relativePath: string) => boolean {
   const { pattern, ignore } = layoutGlob(options)
   return createFileFilter(pattern, ignore)
 }

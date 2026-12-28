@@ -17,7 +17,14 @@ describe('integration: minimal Vite build with plugin', () => {
       plugins: [Vue(), ClientSideLayout({ layoutsDirs: 'src/layouts' })],
       resolve: {
         alias: {
-          'vite-plugin-vue-layouts-next/runtime': resolve(fixturesRoot, '..', '..', 'src', 'runtime', 'index.ts'),
+          'vite-plugin-vue-layouts-next/runtime': resolve(
+            fixturesRoot,
+            '..',
+            '..',
+            'src',
+            'runtime',
+            'index.ts',
+          ),
         },
       },
       build: {
@@ -32,13 +39,13 @@ describe('integration: minimal Vite build with plugin', () => {
     const load = plugin.load
     expect(typeof load === 'function' || typeof (load as any)?.handler === 'function').toBe(true)
 
-    const resolvedLoad
-      = typeof load === 'function'
-        ? load
-        : (load as { handler: (id: string) => unknown }).handler
+    const resolvedLoad =
+      typeof load === 'function' ? load : (load as { handler: (id: string) => unknown }).handler
 
-    const loadFn = resolvedLoad as (id: string) => Promise<{ code: string } | undefined> | { code: string } | undefined
-    const virtual = await loadFn('\0virtual:generated-layouts') as { code: string }
+    const loadFn = resolvedLoad as (
+      id: string,
+    ) => Promise<{ code: string } | undefined> | { code: string } | undefined
+    const virtual = (await loadFn('\0virtual:generated-layouts')) as { code: string }
     expect(virtual).toBeDefined()
     expect(typeof virtual.code).toBe('string')
     expect(virtual.code).toContain('"/src/layouts/**/*.vue"')
