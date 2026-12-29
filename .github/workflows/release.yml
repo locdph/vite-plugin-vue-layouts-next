@@ -14,7 +14,7 @@ jobs:
 
   publish:
     needs: test
-    if: github.repository == 'loicduong/vite-plugin-vue-layouts-next'
+    if: github.repository == 'locdph/vite-plugin-vue-layouts-next'
     runs-on: ubuntu-latest
     # npm Trusted Publishing is bound to this workflow file + environment;
     # `id-token: write` mints the OIDC token, no NPM_TOKEN secret involved.

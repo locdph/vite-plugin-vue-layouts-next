@@ -266,7 +266,7 @@ describe('dev server watcher', () => {
     },
   )
 
-  // https://github.com/loicduong/vite-plugin-vue-layouts-next/issues/63
+  // https://github.com/locdph/vite-plugin-vue-layouts-next/issues/63
   it('leaves an edited layout file to Vue HMR', () => {
     const { watcher, invalidateModule, send } = startServer()
 

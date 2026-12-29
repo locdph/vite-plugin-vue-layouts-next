@@ -14,7 +14,7 @@ const ogTitle = 'vite-plugin-vue-layouts-next'
 const ogDescription = 'Router based layout plugin for Vite 8, Vue 3 and Vue Router 5.'
 const ogUrl = 'https://vue-layouts.loicduong.dev'
 
-const repo = 'https://github.com/loicduong/vite-plugin-vue-layouts-next'
+const repo = 'https://github.com/locdph/vite-plugin-vue-layouts-next'
 
 export default defineConfig({
   title: ogTitle,

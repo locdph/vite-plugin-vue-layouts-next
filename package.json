@@ -9,15 +9,15 @@
     "vue",
     "vue-router"
   ],
-  "homepage": "https://github.com/loicduong/vite-plugin-vue-layouts-next",
-  "bugs": "https://github.com/loicduong/vite-plugin-vue-layouts-next/issues",
+  "homepage": "https://github.com/locdph/vite-plugin-vue-layouts-next",
+  "bugs": "https://github.com/locdph/vite-plugin-vue-layouts-next/issues",
   "license": "MIT",
   "author": "loicduong",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/loicduong/vite-plugin-vue-layouts-next.git"
+    "url": "git+https://github.com/locdph/vite-plugin-vue-layouts-next.git"
   },
-  "funding": "https://github.com/sponsors/loicduong",
+  "funding": "https://github.com/sponsors/locdph",
   "files": [
     "client.d.ts",
     "dist"
