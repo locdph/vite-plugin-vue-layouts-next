@@ -16,7 +16,7 @@ hero:
       link: /config/
     - theme: alt
       text: View on GitHub
-      link: https://github.com/loicduong/vite-plugin-vue-layouts-next
+      link: https://github.com/locdph/vite-plugin-vue-layouts-next
 
 features:
   - title: Zero-config layouts
